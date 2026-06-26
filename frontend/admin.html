@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Administrativo - ML Soldas</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #111;
+    color: white;
+}
+
+.header {
+    background: #1c1c1c;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #FF6200;
+}
+
+.header h1 {
+    color: #FF6200;
+    font-size: 20px;
+}
+
+.logout-btn {
+    background: #FF6200;
+    border: none;
+    padding: 8px 14px;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.container {
+    padding: 30px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.card {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 0 20px rgba(255, 98, 0, 0.2);
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #FF6200;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #2a2a2a;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 5px;
+}
+
+button {
+    background: #FF6200;
+    border: none;
+    padding: 10px 15px;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #ff7b1f;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.project-card {
+    background: #1e1e1e;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+}
+
+.project-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.project-info {
+    padding: 15px;
+}
+
+.project-info h3 {
+    margin: 0;
+    color: #FF6200;
+}
+
+.status {
+    font-size: 13px;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.status.andamento {
+    background: #444;
+}
+
+.status.finalizado {
+    background: green;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #1e1e1e;
+    padding: 25px;
+    border-radius: 10px;
+    width: 400px;
+}
+.project-info button {
+    margin: 5px 5px 5px 0;
+}
+
+.project-info ul {
+    list-style: none;
+    padding: 0;
+}
+
+.project-info li {
+    background: #2a2a2a;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin: 3px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>ML SOLDAS • Painel Administrativo</h1>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+    <!-- NOVO PROJETO -->
+    <div class="card">
+        <h2>Novo Projeto</h2>
+        <form id="formProjeto" enctype="multipart/form-data">
+            <input type="text" name="titulo" placeholder="Título do Projeto" required>
+            <textarea name="descricao" placeholder="Observações"></textarea>
+            <select name="status">
+                <option value="Em andamento">Em andamento</option>
+                <option value="Finalizado">Finalizado</option>
+            </select>
+            <input type="file" name="imagem" required>
+            <button type="submit">Salvar Projeto</button>
+        </form>
+    </div>
+
+    <!-- NOVO COLABORADOR -->
+    <div class="card">
+    <h2>Novo Colaborador</h2>
+    <form id="formColaborador">
+        <input type="text" id="colNome" placeholder="Nome" required>
+        <input type="text" id="colFuncao" placeholder="Função">
+        <input type="text" id="colTelefone" placeholder="Telefone">
+        <input type="email" id="colEmail" placeholder="Email" required>
+        <input type="password" id="colSenha" placeholder="Senha" required>
+        <button type="submit">Cadastrar</button>
+    </form>
+</div>
+
+    <!-- PROJETOS -->
+    <div class="card">
+        <h2>Projetos Cadastrados</h2>
+        <div class="grid" id="listaProjetos"></div>
+    </div>
+
+</div>
+<div class="card">
+    <h2>Projetos Arquivados</h2>
+    <div class="grid" id="listaArquivados"></div>
+</div>
+<!-- MODAL EDITAR -->
+<div id="modalEditar" class="modal">
+    <div class="modal-content">
+        <h3 style="color:#FF6200;">Editar Projeto</h3>
+        <form id="formEditar" enctype="multipart/form-data">
+            <input type="hidden" id="editId">
+            <input type="text" id="editTitulo" required>
+            <textarea id="editDescricao"></textarea>
+            <select id="editStatus">
+                <option value="Em andamento">Em andamento</option>
+                <option value="Finalizado">Finalizado</option>
+            </select>
+            <input type="file" id="editImagem">
+            <br><br>
+            <button type="submit">Salvar Alterações</button>
+            <button type="button" onclick="fecharModal()">Cancelar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+
+// 🔒 Proteção
+fetch('/api/projetos')
+.then(res => {
+    if (res.status === 403) {
+        window.location.href = '/frontend/login.html';
+    }
+});
+
+// Logout
+function logout() {
+    fetch('/api/logout')
+    .then(() => window.location.href = '/frontend/login.html');
+}
+
+// Criar Projeto
+document.getElementById('formProjeto').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+
+    const response = await fetch('/api/projetos', {
+        method: 'POST',
+        body: formData
+    });
+
+    const result = await response.json();
+    alert(result.message);
+    carregarProjetos();
+});
+
+// Criar Colaborador
+document.getElementById('formColaborador').addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    const response = await fetch('/api/colaboradores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            nome: document.getElementById('colNome').value,
+            funcao: document.getElementById('colFuncao').value,
+            telefone: document.getElementById('colTelefone').value,
+            email: document.getElementById('colEmail').value,
+            senha: document.getElementById('colSenha').value
+        })
+    });
+
+    const result = await response.json();
+    alert(result.message);
+});
+
+
+// Carregar Projetos
+async function carregarProjetos() {
+    const res = await fetch('/api/projetos');
+    const projetos = await res.json();
+    const container = document.getElementById('listaProjetos');
+    container.innerHTML = '';
+
+    for (const p of projetos) {
+
+        const descricao = p.descricao ? p.descricao.replace(/'/g, "\\'") : '';
+
+        // Buscar colaboradores vinculados
+        const resColab = await fetch(`/api/projetos/${p.id}/colaboradores`);
+        const colaboradores = await resColab.json();
+
+        let listaColaboradores = '';
+        if (colaboradores.length > 0) {
+            listaColaboradores = '<div style="margin-top:10px;"><strong>Equipe:</strong><ul style="margin:5px 0; padding-left:20px;">';
+            colaboradores.forEach(c => {
+                listaColaboradores += `
+                    <li style="margin:3px 0;">
+                        ${c.nome} - ${c.funcao || ''}
+                        <button onclick="removerColaborador(${p.id}, ${c.id})" style="background:#ff4444; padding:2px 6px; font-size:11px; margin-left:5px;">
+                            ✕
+                        </button>
+                    </li>
+                `;
+            });
+            listaColaboradores += '</ul></div>';
+        } else {
+            listaColaboradores = '<div style="margin-top:10px; color:#888; font-size:13px;">Nenhum colaborador vinculado</div>';
+        }
+
+        container.innerHTML += `
+            <div class="project-card">
+                <img src="/uploads/${p.imagem}">
+                <div class="project-info">
+                    <h3>${p.titulo}</h3>
+                    <p>${p.descricao || ''}</p>
+
+                    <span class="status ${p.status === 'Finalizado' ? 'finalizado' : 'andamento'}">
+                        ${p.status}
+                    </span>
+
+                    ${listaColaboradores}
+
+                    <br>
+
+                    <button onclick="abrirEdicao(${p.id}, '${p.titulo}', '${descricao}', '${p.status}')">
+                        ✏️ Editar
+                    </button>
+
+                    <button onclick="arquivarProjeto(${p.id})">
+    📁 Arquivar
+</button>
+                    <button onclick="vincularColaborador(${p.id})">
+                        👷 Vincular Colaborador
+                    </button>
+
+                </div>
+            </div>
+        `;
+    }
+}
+carregarProjetos();
+// Arquiva projetos
+async function arquivarProjeto(id) {
+    if (!confirm("Deseja arquivar este projeto?")) return;
+
+    const response = await fetch(`/api/projetos/${id}/arquivar`, {
+        method: 'PUT'
+    });
+
+    const result = await response.json();
+    alert(result.message);
+
+    carregarProjetos();
+}
+async function carregarArquivados() {
+
+    const res = await fetch('/api/projetos/arquivados');
+    const projetos = await res.json();
+    const container = document.getElementById('listaArquivados');
+
+    container.innerHTML = '';
+
+    console.log("Arquivados:", projetos);
+
+    projetos.forEach(p => {
+        container.innerHTML += `
+            <div class="project-card">
+                <img src="/uploads/${p.imagem}">
+                <div class="project-info">
+                    <h3>${p.titulo}</h3>
+                    <p>${p.descricao || ''}</p>
+
+                    <span style="background:#555; padding:3px 8px; border-radius:4px;">
+                        📁 Arquivado
+                    </span>
+
+                    <br><br>
+
+                    <button onclick="restaurarProjeto(${p.id})">
+                        🔄 Restaurar
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+  
+}
+async function restaurarProjeto(id) {
+    await fetch(`/api/projetos/${id}/restaurar`, {
+        method: 'PUT'
+    });
+
+    carregarProjetos();
+    carregarArquivados();
+}
+
+// Abrir Modal
+function abrirEdicao(id, titulo, descricao, status) {
+    document.getElementById('modalEditar').style.display = 'flex';
+    document.getElementById('editId').value = id;
+    document.getElementById('editTitulo').value = titulo;
+    document.getElementById('editDescricao').value = descricao;
+    document.getElementById('editStatus').value = status;
+}
+
+// Fechar Modal
+function fecharModal() {
+    document.getElementById('modalEditar').style.display = 'none';
+}
+
+// Atualizar Projeto
+document.getElementById('formEditar').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById('editId').value;
+    const formData = new FormData();
+
+    formData.append('titulo', document.getElementById('editTitulo').value);
+    formData.append('descricao', document.getElementById('editDescricao').value);
+    formData.append('status', document.getElementById('editStatus').value);
+
+    const imagem = document.getElementById('editImagem').files[0];
+    if (imagem) formData.append('imagem', imagem);
+
+    const response = await fetch(`/api/projetos/${id}`, {
+        method: 'PUT',
+        body: formData
+    });
+
+    const result = await response.json();
+    alert(result.message);
+
+    fecharModal();
+    carregarProjetos();
+});
+async function vincularColaborador(projetoId) {
+
+    const res = await fetch('/api/colaboradores');
+    const colaboradores = await res.json();
+
+    if (!colaboradores.length) {
+        alert("Nenhum colaborador cadastrado.");
+        return;
+    }
+
+    let lista = "Digite o ID do colaborador:\n\n";
+
+    colaboradores.forEach(c => {
+        lista += `${c.id} - ${c.nome}\n`;
+    });
+
+    const escolhido = prompt(lista);
+
+    if (!escolhido) return;
+
+    await fetch(`/api/projetos/${projetoId}/colaboradores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ colaborador_id: escolhido })
+    });
+
+    alert("✅ Colaborador vinculado com sucesso!");
+}
+async function removerColaborador(projetoId, colaboradorId) {
+    if (!confirm('Remover este colaborador do projeto?')) return;
+
+    await fetch(`/api/projetos/${projetoId}/colaboradores/${colaboradorId}`, {
+        method: 'DELETE'
+    });
+
+    alert('✅ Colaborador removido!');
+    carregarProjetos();
+}
+carregarProjetos();
+carregarArquivados();
+
+</script>
+
+</body>
+</html>

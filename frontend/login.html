@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Administrativo - ML Soldas</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #111, #1c1c1c);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.login-container {
+    background: #1e1e1e;
+    padding: 40px;
+    border-radius: 12px;
+    width: 350px;
+    box-shadow: 0 0 30px rgba(255, 98, 0, 0.3);
+    text-align: center;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Logo */
+.logo {
+    color: #FF6200;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #2a2a2a;
+    color: white;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border: 1px solid #FF6200;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 12px;
+    background: #FF6200;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #ff7b1f;
+}
+
+/* Error */
+.error {
+    color: #ff4d4d;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+    <div class="logo">ML SOLDAS</div>
+    <div class="subtitle">Área Administrativa</div>
+
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Usuário" required>
+        <input type="password" id="password" placeholder="Senha" required>
+        <button type="submit">Entrar</button>
+        <div class="error" id="errorMsg"></div>
+    </form>
+</div>
+
+<script>
+
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            email: document.getElementById('username').value,
+            password: document.getElementById('password').value
+        })
+    });
+
+    if (response.ok) {
+        window.location.href = '/frontend/admin.html';
+    } else {
+        document.getElementById('errorMsg').innerText = "Usuário ou senha inválidos.";
+    }
+});
+</script>
+
+</body>
+</html>
